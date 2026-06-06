@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import { getTypeDetails } from '../api';
 
 const typeColors = {
@@ -34,49 +34,33 @@ const Stat = ({ name, value }) => (
 
 
 const PokemonDetailModal = ({ pokemon, onClose }) => {
-  const [weaknesses, setWeaknesses] = useState([]);
-  const [loadingWeaknesses, setLoadingWeaknesses] = useState(true);
+  const types = pokemon ? pokemon.types.map(typeInfo => typeInfo.type.name) : [];
 
-  useEffect(() => {
-    if (!pokemon) return;
+  // Una query per ciascun tipo del Pokémon. La chiave ['type', name] è la stessa
+  // usata dal filtro per tipo in App, quindi i dati arrivano spesso già dalla cache.
+  const typeResults = useQueries({
+    queries: types.map((name) => ({
+      queryKey: ['type', name],
+      queryFn: () => getTypeDetails(name),
+      enabled: !!pokemon,
+    })),
+  });
 
-    const fetchWeaknesses = async () => {
-      try {
-        setLoadingWeaknesses(true);
-        const types = pokemon.types.map(t => t.type.name);
-        const typeDetails = await Promise.all(types.map(t => getTypeDetails(t)));
+  const loadingWeaknesses = typeResults.some((result) => result.isLoading);
 
-        const damageRelations = {
-          double_damage_from: new Set(),
-          half_damage_to: new Set(),
-          no_damage_to: new Set(),
-        };
-
-        typeDetails.forEach(detail => {
-          detail.damage_relations.double_damage_from.forEach(t => damageRelations.double_damage_from.add(t.name));
-          detail.damage_relations.half_damage_from.forEach(t => damageRelations.half_damage_to.add(t.name));
-          detail.damage_relations.no_damage_from.forEach(t => damageRelations.no_damage_to.add(t.name));
-        });
-
-        const finalWeaknesses = [...damageRelations.double_damage_from].filter(
-          type => !damageRelations.half_damage_to.has(type) && !damageRelations.no_damage_to.has(type)
-        );
-
-        setWeaknesses(finalWeaknesses);
-      } catch (error) {
-        console.error("Failed to fetch weaknesses", error);
-        setWeaknesses([]);
-      } finally {
-        setLoadingWeaknesses(false);
-      }
-    };
-
-    fetchWeaknesses();
-  }, [pokemon]);
+  // Debolezze derivate dalle relazioni di danno di tutti i tipi.
+  const damageFrom = { double: new Set(), half: new Set(), none: new Set() };
+  typeResults.forEach(({ data }) => {
+    if (!data) return;
+    data.damage_relations.double_damage_from.forEach(t => damageFrom.double.add(t.name));
+    data.damage_relations.half_damage_from.forEach(t => damageFrom.half.add(t.name));
+    data.damage_relations.no_damage_from.forEach(t => damageFrom.none.add(t.name));
+  });
+  const weaknesses = [...damageFrom.double].filter(
+    type => !damageFrom.half.has(type) && !damageFrom.none.has(type)
+  );
 
   if (!pokemon) return null;
-
-  const types = pokemon.types.map(typeInfo => typeInfo.type.name);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-70 flex justify-center items-center z-50 p-4" onClick={onClose}>
