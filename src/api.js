@@ -67,13 +67,3 @@ export const getPokemonByGeneration = async (generationId) => {
     throw error;
   }
 };
-
-export const getPokemonByType = async (type) => {
-  try {
-    const response = await axios.get(`${BASE_URL}/type/${type}`);
-    return response.data.pokemon.map(p => p.pokemon);
-  } catch (error) {
-    console.error(`Error fetching Pokémon for type ${type}:`, error);
-    throw error;
-  }
-};

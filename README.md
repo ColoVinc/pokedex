@@ -15,12 +15,14 @@ Una web app **Pokédex** costruita con **React + Vite** che consuma la [PokeAPI]
   - altezza e peso,
   - **debolezze** calcolate combinando le relazioni di danno di tutti i tipi del Pokémon.
 - **UI responsive** con stile retro (font *Press Start 2P*) e palette in stile Pokédex.
+- **Caching intelligente** con TanStack Query: i dati già richiesti non vengono rifetchati (navigazione tra filtri e riapertura del modale istantanee).
 
 ## 🛠️ Stack tecnologico
 
 - [React 19](https://react.dev/)
 - [Vite 7](https://vite.dev/) – dev server e build
 - [Tailwind CSS 3](https://tailwindcss.com/) – styling (con PostCSS + Autoprefixer)
+- [TanStack Query 5](https://tanstack.com/query) – data fetching, caching e paginazione
 - [Axios](https://axios-http.com/) – chiamate HTTP
 - [PokeAPI](https://pokeapi.co/) – fonte dati (pubblica, nessuna API key)
 - [ESLint 9](https://eslint.org/) – linting
