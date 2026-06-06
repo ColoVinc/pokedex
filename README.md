@@ -1,16 +1,96 @@
-# React + Vite
+# Pokédex Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Una web app **Pokédex** costruita con **React + Vite** che consuma la [PokeAPI](https://pokeapi.co/) per esplorare, cercare e filtrare i Pokémon. Ogni Pokémon mostra sprite, tipi, statistiche, altezza, peso e le debolezze calcolate dinamicamente in base ai suoi tipi.
 
-Currently, two official plugins are available:
+## ✨ Funzionalità
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Griglia di Pokémon** con sprite (official artwork), numero del Pokédex, nome e tipi colorati.
+- **Ricerca per nome** in tempo reale.
+- **Filtro per generazione** (Gen I, II, …).
+- **Filtro per tipo** (fire, water, grass, …).
+- **Paginazione "Load more"**: i Pokémon vengono caricati a blocchi di 20.
+- **Modale di dettaglio** con:
+  - sprite animato (con fallback all'official artwork),
+  - statistiche base con barre di avanzamento,
+  - altezza e peso,
+  - **debolezze** calcolate combinando le relazioni di danno di tutti i tipi del Pokémon.
+- **UI responsive** con stile retro (font *Press Start 2P*) e palette in stile Pokédex.
 
-## React Compiler
+## 🛠️ Stack tecnologico
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- [React 19](https://react.dev/)
+- [Vite 7](https://vite.dev/) – dev server e build
+- [Tailwind CSS 3](https://tailwindcss.com/) – styling (con PostCSS + Autoprefixer)
+- [Axios](https://axios-http.com/) – chiamate HTTP
+- [PokeAPI](https://pokeapi.co/) – fonte dati (pubblica, nessuna API key)
+- [ESLint 9](https://eslint.org/) – linting
 
-## Expanding the ESLint configuration
+## 📁 Struttura del progetto
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+pokedex/
+├── index.html                 # Entry HTML, font e favicon
+├── src/
+│   ├── main.jsx               # Bootstrap dell'app React
+│   ├── App.jsx                # Componente principale: stato, filtri, paginazione
+│   ├── api.js                 # Wrapper Axios sugli endpoint della PokeAPI
+│   ├── index.css              # Direttive Tailwind
+│   └── components/
+│       ├── PokemonCard.jsx        # Card in griglia
+│       └── PokemonDetailModal.jsx # Modale di dettaglio
+├── vite.config.js
+├── tailwind.config.js
+├── postcss.config.js
+└── eslint.config.js
+```
+
+## 🚀 Avvio in locale
+
+Requisiti: [Node.js](https://nodejs.org/) (versione 18+ consigliata) e npm.
+
+```bash
+# 1. Clona il repository
+git clone https://github.com/ColoVinc/pokedex.git
+cd pokedex
+
+# 2. Installa le dipendenze
+npm install
+
+# 3. Avvia il dev server
+npm run dev
+```
+
+L'app sarà disponibile su `http://localhost:5173` (porta di default di Vite).
+
+## 📜 Script disponibili
+
+| Comando            | Descrizione                                      |
+| ------------------ | ------------------------------------------------ |
+| `npm run dev`      | Avvia il dev server con hot reload (HMR)         |
+| `npm run build`    | Crea la build di produzione nella cartella `dist`|
+| `npm run preview`  | Serve in locale la build di produzione           |
+| `npm run lint`     | Esegue ESLint su tutto il progetto               |
+
+## 🌐 Sorgente dati
+
+Tutti i dati provengono dalla **PokeAPI** (`https://pokeapi.co/api/v2`). Gli endpoint utilizzati:
+
+- `/pokemon` – lista dei Pokémon
+- `/pokemon/{id}` – dettagli di un Pokémon
+- `/generation` – lista delle generazioni
+- `/type` – lista dei tipi e relazioni di danno
+
+Nessuna autenticazione o variabile d'ambiente è richiesta.
+
+## ☁️ Deploy
+
+Il progetto è una SPA statica e può essere deployato su qualunque host per siti statici (Netlify, Vercel, GitHub Pages, ecc.).
+
+Impostazioni di build:
+
+- **Build command:** `npm run build`
+- **Publish directory:** `dist`
+
+## 📄 Licenza
+
+Distribuito con licenza MIT. Vedi il file [LICENSE](./LICENSE) per i dettagli.

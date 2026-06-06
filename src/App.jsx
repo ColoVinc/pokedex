@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect} from 'react';
 import { 
   getPokemonList, 
   getPokemonDetails, 
@@ -131,7 +131,7 @@ function App() {
     };
 
     fetchMore();
-  }, [isLoadingMore]);
+  }, [filteredBasicInfo, isLoadingMore, offset]);
 
   const handleLoadMore = () => {
     if (!isLoading) {
@@ -224,8 +224,5 @@ function App() {
     </div>
   );
 }
-
-// This is a test for github
-// Questo è un test per il nuovo branch
 
 export default App;
